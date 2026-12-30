@@ -1,30 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/explore_screen.dart';
-import 'screens/my_home_screen.dart';
-import 'screens/preview_screen.dart';
-import 'state/home_state.dart';
+import 'screens/drills_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/practice_screen.dart';
+import 'screens/progress_screen.dart';
+import 'screens/studio_screen.dart';
+import 'state/speakora_state.dart';
+import 'theme/speakora_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final state = HomeState();
+  final state = SpeakoraState();
   await state.load();
-  runApp(PaintPickerApp(state: state));
+  runApp(SpeakoraApp(state: state));
 }
 
-class PaintPickerApp extends StatefulWidget {
-  const PaintPickerApp({super.key, required this.state});
+class SpeakoraApp extends StatefulWidget {
+  const SpeakoraApp({super.key, required this.state});
 
-  final HomeState state;
+  final SpeakoraState state;
 
   @override
-  State<PaintPickerApp> createState() => _PaintPickerAppState();
+  State<SpeakoraApp> createState() => _SpeakoraAppState();
 }
 
-class _PaintPickerAppState extends State<PaintPickerApp> {
-  int _index = 0;
+class _SpeakoraAppState extends State<SpeakoraApp> {
+  int _tabIndex = 0;
+  String _libraryFilter = 'all';
 
-  void _openPreview() => setState(() => _index = 1);
+  void _openStudio() => setState(() => _tabIndex = 2);
+
+  void _openDrills() => setState(() => _tabIndex = 3);
+
+  void _openCategory(String categoryId) {
+    setState(() {
+      _libraryFilter = categoryId;
+      _tabIndex = 1;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,81 +45,63 @@ class _PaintPickerAppState extends State<PaintPickerApp> {
       animation: widget.state,
       builder: (context, _) {
         return MaterialApp(
-          title: 'PaintPicker',
+          title: 'Speakora',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            useMaterial3: true,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF2F6A6A),
-              surface: const Color(0xFFFAF8F5),
-            ),
-            scaffoldBackgroundColor: const Color(0xFFFAF8F5),
-            cardTheme: CardThemeData(
-              color: Colors.white,
-              elevation: 0,
-              margin: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Color(0x14000000)),
-              ),
-            ),
-            appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFFFAF8F5),
-              surfaceTintColor: Colors.transparent,
-              centerTitle: false,
-              titleTextStyle: TextStyle(
-                color: Color(0xFF26302E),
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            navigationBarTheme: NavigationBarThemeData(
-              backgroundColor: Colors.white,
-              surfaceTintColor: Colors.transparent,
-              indicatorColor: const Color(0x1F2F6A6A),
-              labelTextStyle: WidgetStateProperty.resolveWith(
-                (states) => TextStyle(
-                  fontSize: 12,
-                  fontWeight: states.contains(WidgetState.selected)
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
+          theme: SpeakoraTheme.buildLightTheme(),
           home: Scaffold(
             body: IndexedStack(
-              index: _index,
+              index: _tabIndex,
               children: [
-                ExploreScreen(
+                HomeScreen(
                   state: widget.state,
-                  onOpenPreview: _openPreview,
+                  onOpenStudio: _openStudio,
+                  onOpenCategory: _openCategory,
+                  onOpenDrills: _openDrills,
                 ),
-                PreviewScreen(state: widget.state),
-                MyHomeScreen(
+                PracticeScreen(
                   state: widget.state,
-                  onOpenPreview: _openPreview,
+                  selectedFilter: _libraryFilter,
+                  onFilterChanged: (filter) =>
+                      setState(() => _libraryFilter = filter),
+                  onSelectWord: _openStudio,
+                ),
+                StudioScreen(state: widget.state),
+                DrillsScreen(state: widget.state),
+                ProgressScreen(
+                  state: widget.state,
+                  onOpenWord: _openStudio,
                 ),
               ],
             ),
             bottomNavigationBar: NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (index) => setState(() => _index = index),
+              selectedIndex: _tabIndex,
+              onDestinationSelected: (index) =>
+                  setState(() => _tabIndex = index),
               destinations: const [
                 NavigationDestination(
-                  icon: Icon(Icons.palette_outlined),
-                  selectedIcon: Icon(Icons.palette),
-                  label: 'Explore',
-                ),
-                NavigationDestination(
                   icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: 'Preview',
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: 'Home',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.favorite_border),
-                  selectedIcon: Icon(Icons.favorite),
-                  label: 'My Home',
+                  icon: Icon(Icons.menu_book_outlined),
+                  selectedIcon: Icon(Icons.menu_book_rounded),
+                  label: 'Library',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.mic_none_rounded),
+                  selectedIcon: Icon(Icons.mic_rounded),
+                  label: 'Studio',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.hearing_outlined),
+                  selectedIcon: Icon(Icons.hearing_rounded),
+                  label: 'Drills',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.bar_chart_outlined),
+                  selectedIcon: Icon(Icons.bar_chart_rounded),
+                  label: 'Progress',
                 ),
               ],
             ),

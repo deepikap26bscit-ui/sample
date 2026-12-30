@@ -1,4 +1,4 @@
-package com.paintpicker.paint_picker
+package com.speakora.app
 
 import io.flutter.embedding.android.FlutterActivity
 
